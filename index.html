@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday! 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #050a1f;
+    color: #fff;
+    font-family: 'Sarabun', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── Stars ── */
+  #stars-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: var(--min); transform: scale(1); }
+    to   { opacity: 1;          transform: scale(1.4); }
+  }
+
+  /* ── Moon ── */
+  .moon {
+    position: fixed;
+    top: 60px; right: 80px;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8d4, #f5d870 40%, #d4a017 80%);
+    box-shadow: 0 0 40px 15px rgba(255,220,80,0.3), 0 0 80px 30px rgba(255,200,0,0.15);
+    animation: moonGlow 4s ease-in-out infinite alternate;
+    z-index: 1;
+  }
+  @keyframes moonGlow {
+    from { box-shadow: 0 0 40px 15px rgba(255,220,80,0.3), 0 0 80px 30px rgba(255,200,0,0.15); }
+    to   { box-shadow: 0 0 60px 25px rgba(255,220,80,0.5), 0 0 120px 50px rgba(255,200,0,0.25); }
+  }
+
+  /* ── Fireworks Canvas ── */
+  #fireworks {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 2;
+  }
+
+  /* ── Balloons ── */
+  .balloon-container {
+    position: fixed; bottom: -120px; pointer-events: none; z-index: 3;
+    animation: floatUp var(--dur) ease-in forwards;
+    left: var(--x);
+  }
+  .balloon {
+    width: 50px; height: 65px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: var(--color);
+    position: relative;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+    animation: sway 3s ease-in-out infinite alternate;
+  }
+  .balloon::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 8px solid var(--color);
+  }
+  .balloon-string {
+    width: 1px; height: 80px;
+    background: rgba(255,255,255,0.5);
+    margin: 0 auto;
+  }
+  @keyframes floatUp {
+    to { bottom: 110%; }
+  }
+  @keyframes sway {
+    from { transform: rotate(-8deg); }
+    to   { transform: rotate(8deg); }
+  }
+
+  /* ── Name Screen ── */
+  #name-screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    background: radial-gradient(ellipse at center, #0d1640 0%, #050a1f 70%);
+  }
+  #name-screen h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    color: #d4a0ff;
+    text-shadow: 0 0 20px rgba(180,100,255,0.6);
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+  #name-screen p {
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 32px;
+    font-size: 1rem;
+  }
+  #name-input {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(180,100,255,0.5);
+    border-radius: 50px;
+    color: #fff;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1.2rem;
+    padding: 14px 32px;
+    outline: none;
+    text-align: center;
+    width: min(320px, 80vw);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  #name-input:focus {
+    border-color: #b46fff;
+    box-shadow: 0 0 20px rgba(180,100,255,0.4);
+  }
+  #name-input::placeholder { color: rgba(255,255,255,0.3); }
+  #start-btn {
+    margin-top: 24px;
+    padding: 14px 48px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, #7c3aed, #b46fff);
+    color: #fff;
+    letter-spacing: 2px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.5);
+  }
+  #start-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 8px 30px rgba(124,58,237,0.7);
+  }
+
+  /* ── Main Content ── */
+  #main {
+    display: none;
+    position: relative; z-index: 5;
+    min-height: 100vh;
+    padding: 60px 20px 80px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .magic-circle {
+    width: min(300px, 80vw);
+    height: min(300px, 80vw);
+    border-radius: 50%;
+    border: 1px solid rgba(180,100,255,0.3);
+    position: relative;
+    margin: 0 auto 40px;
+    animation: spin 30s linear infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .magic-circle::before, .magic-circle::after {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(100,180,255,0.2);
+  }
+  .magic-circle::after {
+    inset: 24px;
+    border: 1px dashed rgba(255,200,80,0.2);
+    animation: spinRev 20s linear infinite;
+  }
+  @keyframes spin    { to { transform: rotate(360deg); } }
+  @keyframes spinRev { to { transform: rotate(-360deg); } }
+
+  .cake-icon {
+    font-size: clamp(4rem, 12vw, 7rem);
+    animation: bounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255,180,50,0.6));
+    position: relative; z-index: 1;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-12px); }
+  }
+
+  .happy-birthday {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 6vw, 3.5rem);
+    line-height: 1.2;
+    background: linear-gradient(135deg, #ffd700, #ff9f43, #ff6b9d, #c44dff, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 300% 300%;
+    animation: gradientShift 4s ease infinite;
+    text-shadow: none;
+    margin-bottom: 16px;
+  }
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .friend-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 8vw, 4.5rem);
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(180,100,255,0.8), 0 0 60px rgba(180,100,255,0.4);
+    margin-bottom: 40px;
+    animation: nameGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes nameGlow {
+    from { text-shadow: 0 0 20px rgba(180,100,255,0.6), 0 0 40px rgba(180,100,255,0.3); }
+    to   { text-shadow: 0 0 40px rgba(255,180,100,0.8), 0 0 80px rgba(255,180,100,0.4); }
+  }
+
+  /* ── Wish Cards ── */
+  .wishes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 780px;
+    width: 100%;
+    margin-bottom: 48px;
+  }
+  .wish-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(180,100,255,0.25);
+    border-radius: 20px;
+    padding: 24px 20px;
+    backdrop-filter: blur(10px);
+    animation: cardFloat 6s ease-in-out infinite alternate;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .wish-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(180,100,255,0.3);
+  }
+  .wish-card:nth-child(2) { animation-delay: 1s; }
+  .wish-card:nth-child(3) { animation-delay: 2s; }
+  @keyframes cardFloat {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-8px); }
+  }
+  .wish-icon { font-size: 2.2rem; margin-bottom: 10px; }
+  .wish-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: #c891ff;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .wish-text {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+  }
+
+  /* ── Sparkle Message ── */
+  .big-message {
+    font-family: 'Sarabun', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: rgba(255,255,255,0.8);
+    max-width: 560px;
+    line-height: 1.9;
+    margin-bottom: 48px;
+    padding: 28px 32px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 20px;
+    border: 1px solid rgba(255,220,80,0.2);
+    position: relative;
+  }
+  .big-message::before {
+    content: '✦';
+    position: absolute; top: -14px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem; color: #ffd700;
+    text-shadow: 0 0 10px #ffd700;
+  }
+
+  /* ── Replay Btn ── */
+  .replay-btn {
+    padding: 14px 40px;
+    border-radius: 50px;
+    border: 1px solid rgba(180,100,255,0.5);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    background: transparent;
+    color: #c891ff;
+    transition: all 0.3s;
+  }
+  .replay-btn:hover {
+    background: rgba(180,100,255,0.2);
+    border-color: #c891ff;
+    box-shadow: 0 0 20px rgba(180,100,255,0.4);
+    transform: scale(1.05);
+  }
+
+  /* ── Floating sparkles ── */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 4;
+    font-size: 1.2rem;
+    animation: sparkleFloat var(--d) ease-in forwards;
+    left: var(--x); top: var(--y);
+    opacity: 0;
+  }
+  @keyframes sparkleFloat {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) rotate(360deg) scale(0.3); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div id="stars-container"></div>
+<div class="moon"></div>
+
+<!-- Fireworks Canvas -->
+<canvas id="fireworks"></canvas>
+
+<!-- Name Screen -->
+<div id="name-screen">
+  <h2>✦ BIRTHDAY PORTAL ✦</h2>
+  <p>ใส่ชื่อเพื่อนของคุณเพื่อเปิดประตูแห่งมนตร์</p>
+  <input id="name-input" type="text" placeholder="ชื่อเพื่อนของคุณ..." maxlength="30" />
+  <button id="start-btn" onclick="startCelebration()">✨ เปิดโลกมหัศจรรย์ ✨</button>
+</div>
+
+<!-- Main Celebration -->
+<div id="main">
+  <div class="magic-circle">
+    <div class="cake-icon">🎂</div>
+  </div>
+
+  <div class="happy-birthday">Happy Birthday</div>
+  <div class="friend-name" id="display-name">...</div>
+
+  <div class="big-message" id="wish-message">
+    ขอให้วันเกิดนี้เต็มไปด้วยแสงสว่างและมนตร์เสน่ห์<br>
+    ความฝันทุกอย่างที่ตั้งใจไว้ขอให้เป็นจริง<br>
+    ขอให้มีความสุขล้นเหลือตลอดปีและตลอดไป 🌙✨
+  </div>
+
+  <div class="wishes-grid">
+    <div class="wish-card">
+      <div class="wish-icon">🌟</div>
+      <div class="wish-title">ความสุข</div>
+      <div class="wish-text">ขอให้ทุกวันเต็มไปด้วยรอยยิ้มและเสียงหัวเราะที่งดงาม</div>
+    </div>
+    <div class="wish-card">
+      <div class="wish-icon">💫</div>
+      <div class="wish-title">ความสำเร็จ</div>
+      <div class="wish-text">ขอให้ทุกก้าวที่เดินนำพาไปสู่ความสำเร็จอันยิ่งใหญ่</div>
+    </div>
+    <div class="wish-card">
+      <div class="wish-icon">🔮</div>
+      <div class="wish-title">ความฝัน</div>
+      <div class="wish-text">ขอให้มนตร์แห่งจักรวาลช่วยพาความฝันให้เป็นจริง</div>
+    </div>
+  </div>
+
+  <button class="replay-btn" onclick="launchFireworks()">🎆 ยิงพลุอีกครั้ง</button>
+</div>
+
+<script>
+// ── Stars ──
+const starsEl = document.getElementById('stars-container');
+for (let i = 0; i < 200; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    top:${Math.random()*100}%;
+    left:${Math.random()*100}%;
+    --d:${(Math.random()*3+2).toFixed(1)}s;
+    --min:${(Math.random()*0.3+0.1).toFixed(2)};
+    animation-delay:${(Math.random()*4).toFixed(1)}s;
+  `;
+  starsEl.appendChild(s);
+}
+
+// ── Fireworks ──
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function randomColor() {
+  const colors = ['#ff6b9d','#ffd700','#c44dff','#7c3aed','#43e8ff','#ff9f43','#00e676','#ff4081'];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function createFirework(x, y) {
+  const count = 80 + Math.floor(Math.random() * 40);
+  for (let i = 0; i < count; i++) {
+    const angle  = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const speed  = Math.random() * 5 + 2;
+    const color  = randomColor();
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1,
+      size: Math.random() * 3 + 1,
+      color,
+      trail: []
+    });
+  }
+}
+
+function animateFireworks() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles = particles.filter(p => p.alpha > 0.02);
+  for (const p of particles) {
+    p.trail.push({ x: p.x, y: p.y, alpha: p.alpha });
+    if (p.trail.length > 6) p.trail.shift();
+    for (let t = 0; t < p.trail.length; t++) {
+      const pt = p.trail[t];
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, p.size * (t / p.trail.length), 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = pt.alpha * (t / p.trail.length) * 0.5;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    p.x  += p.vx;
+    p.y  += p.vy;
+    p.vy += 0.08;
+    p.vx *= 0.98;
+    p.alpha -= 0.018;
+  }
+  requestAnimationFrame(animateFireworks);
+}
+animateFireworks();
+
+function launchFireworks(count = 6) {
+  let launched = 0;
+  function launch() {
+    if (launched >= count) return;
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height * 0.6 + 50;
+    createFirework(x, y);
+    launched++;
+    setTimeout(launch, 300 + Math.random() * 400);
+  }
+  launch();
+}
+
+// ── Balloons ──
+const balloonColors = ['#ff6b9d','#ffd700','#c44dff','#43e8ff','#ff9f43','#7c3aed','#00e676'];
+function spawnBalloon() {
+  const el = document.createElement('div');
+  el.className = 'balloon-container';
+  const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+  const dur   = (10 + Math.random() * 8).toFixed(1);
+  el.style.cssText = `--x:${Math.random()*90+5}%; --dur:${dur}s; --color:${color};`;
+  el.innerHTML = `<div class="balloon" style="--color:${color}"></div><div class="balloon-string"></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+// ── Sparkles on click ──
+const sparkleChars = ['✦','✧','⋆','✵','✴','⭐','🌟','✨'];
+document.addEventListener('click', (e) => {
+  if (document.getElementById('main').style.display === 'none') return;
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.textContent = sparkleChars[Math.floor(Math.random()*sparkleChars.length)];
+    s.style.cssText = `
+      --x:${e.clientX + (Math.random()-0.5)*60}px;
+      --y:${e.clientY + (Math.random()-0.5)*40}px;
+      --d:${(0.8+Math.random()*0.8).toFixed(2)}s;
+      left:${e.clientX + (Math.random()-0.5)*60}px;
+      top:${e.clientY + (Math.random()-0.5)*40}px;
+      animation-duration:${(0.8+Math.random()*0.8).toFixed(2)}s;
+    `;
+    document.body.appendChild(s);
+    s.addEventListener('animationend', () => s.remove());
+  }
+});
+
+// ── Start ──
+function startCelebration() {
+  const nameInput = document.getElementById('name-input');
+  const name = nameInput.value.trim() || 'เพื่อนที่รัก';
+  document.getElementById('display-name').textContent = name;
+  document.getElementById('name-screen').style.display = 'none';
+  const main = document.getElementById('main');
+  main.style.display = 'flex';
+
+  setTimeout(() => launchFireworks(8), 200);
+  setInterval(spawnBalloon, 1500);
+  setTimeout(() => setInterval(spawnBalloon, 3000), 12000);
+}
+
+document.getElementById('name-input').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') startCelebration();
+});
+
+// Auto-start with preset name
+window.addEventListener('load', () => {
+  document.getElementById('name-input').value = 'ตูน';
+  startCelebration();
+});
+</script>
+</body>
+</html>
